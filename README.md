@@ -88,13 +88,15 @@ A list of every package in every app tells an attacker exactly what to aim at. S
 
 Use both. They answer different questions.
 
-| | SAP Application Vulnerability Report | SAP LeanIX (TRC) | This template |
+| | SAP Application Vulnerability Report (AVR) | SAP LeanIX (TRC add-on) | CAP SBOM template (this repo) |
 |---|---|---|---|
-| Looks at | Deployed CF apps (runtime) | App inventory + pushed SBOMs | Every build, incl. dev/build tools |
+| Looks at | Deployed CF apps (runtime) | App inventory + SBOMs you upload | Every build, incl. `dev` packages |
 | Full package inventory | No, findings only | Yes | Yes |
 | Search before an advisory ID exists | No | Yes | Yes |
-| History | ~8 days of findings ([community UI](https://github.com/lemaiwo/btp-application-vulnerability-report-ui) adds snapshots) | Not stated | Full git history |
-| Cost | Free in beta | Paid | Open source |
+| History | Latest scan only; a finding disappears ~8 days after it was last detected ([community UI](https://github.com/lemaiwo/btp-application-vulnerability-report-ui) can save snapshots) | Not stated in SAP's docs | Every build, in git history |
+| Cost | Free (beta) | Paid licence + add-on | Open source (Apache-2.0) |
+
+AVR and LeanIX: from SAP's documentation (November 2026), not tested by us. Check SAP's current docs, beta details change.
 
 Turn AVR on as well: it's free, it scans what is actually running, and it caught the April 2026 CAP package compromise.
 
