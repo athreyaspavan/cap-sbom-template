@@ -6,7 +6,7 @@ Three small bash scripts, a private git repo as the store, no server.
 
 | Script | Loop | What it does |
 |---|---|---|
-| `scripts/push-sbom.sh` | 1, every release | One CycloneDX JSON SBOM per module (each `package-lock.json`, plus a root `pom.xml`), stripped, committed under the app name you choose |
+| `scripts/push-sbom.sh` | 1, every build | One CycloneDX JSON SBOM per module (each `package-lock.json`, plus a root `pom.xml`), stripped, committed under the app name you choose |
 | `scripts/who-has.sh` | on demand | `who-has.sh @cap-js/db-service 2.10.1` → a table: app, module, package, version, scope (`runtime` or `dev (not deployed)`) |
 | `scripts/scan-store.sh` | 2, daily | osv-scanner over the whole store, prints only findings that are new since yesterday, as a table with scope (`runtime` / `dev (not deployed)`) |
 
@@ -23,6 +23,10 @@ scripts/scan-store.sh ~/sbom-store/sboms ~/sbom-store/.scan/findings.tsv
 
 `SBOM_APP_ID` is the app's name as your team knows it, **never the customer's name** (see Security).
 
+Example: the daily scan over three SAP sample apps (12 SBOMs, excerpt). The same advisory is `dev` in one app and `runtime` in another:
+
+![scan-store.sh output: the same handlebars advisory is dev in one app and runtime in another](docs/scan.png)
+
 ## Store layout and history
 
 ```
@@ -34,7 +38,7 @@ sbom-store/                      private repo
 └── scripts/                     vendored copy of this repo's scripts
 ```
 
-Each release overwrites its app's folder; **git is the history**. "What did we run on 29 April?":
+Each build overwrites its app's folder; **git is the history**. "What did we run on 29 April?":
 
 ```bash
 git -C sbom-store checkout -q $(git -C sbom-store rev-list -1 --before=2026-04-29 HEAD)
@@ -73,11 +77,11 @@ A list of every package in every app tells an attacker exactly what to aim at. S
 - **One store per customer.** The customer owns the code, so the SBOMs about it belong in the customer's own private repo. Building your own SaaS or multitenant CAP app? One store for your product: the SBOM is per build, not per tenant.
 - **Private repo**, read access for the security team, write only via CI deploy keys.
 - **App names, never customer names** (`SBOM_APP_ID`). Readable names are fine inside the customer's store, as long as an outsider couldn't link them to the customer. If a store ever has to hold several customers' apps, or gets shared with outsiders, switch to random ids (`openssl rand -hex 4`) and keep the id → app list somewhere tighter.
-- **`strip.jq`** removes repo URLs, private registry URLs, author names/emails, descriptions and the app's own name before anything is stored. Package names and versions stay — that's the point. Your own Maven modules keep their `groupId`.
+- **`strip.jq`** removes repo URLs, private registry URLs, author names/emails and descriptions, and replaces the app's `package.json`/`pom.xml` name with your `SBOM_APP_ID`, before anything is stored. Package names and versions stay — that's the point. Your own Maven modules keep their `groupId`.
 - **The stored copy is a search index, not a deliverable.** Stripping removes authors and suppliers, which the CISA 2026 minimum elements expect. `push-sbom.sh` does not keep the unstripped SBOM. When a customer, auditor or CRA request needs one, generate it in that build with the same tool and keep it as a CI artifact, e.g. `npx @cyclonedx/cyclonedx-npm@6.0.1 --package-lock-only --output-file bom.json` (Maven: `target/bom.json` from the CycloneDX plugin is already unstripped).
 - **Protect `main` in the store, no force-push.** Every change is a commit, so an SBOM edited to hide a bad package shows up in `git log`. Blocking history rewrites keeps it that way.
 - **Offline scanning by default**: `scan-store.sh` downloads the OSV databases and never sends your package list. `OSV_ONLINE=1` sends every name + version to the OSV API — only for public code.
-- **Alerts say "N new findings, check the run"**, never CVE details in Slack/Teams/email.
+- **Alerts say "N new findings, check the run"**, never advisory details in Slack/Teams/email.
 - GitHub deploy keys can't be limited to one folder: any app's pipeline can write to every app's folder in that store. Another reason for one store per customer.
 
 ## How this fits with what SAP offers
@@ -88,7 +92,7 @@ Use both. They answer different questions.
 |---|---|---|---|
 | Looks at | Deployed CF apps (runtime) | App inventory + pushed SBOMs | Every build, incl. dev/build tools |
 | Full package inventory | No, findings only | Yes | Yes |
-| Search before a CVE/MAL ID exists | No | Yes | Yes |
+| Search before an advisory ID exists | No | Yes | Yes |
 | History | ~8 days of findings ([community UI](https://github.com/lemaiwo/btp-application-vulnerability-report-ui) adds snapshots) | Not stated | Full git history |
 | Cost | Free in beta | Paid | Open source |
 
