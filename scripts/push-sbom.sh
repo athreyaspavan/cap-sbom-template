@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # push-sbom.sh <project-dir> <store-dir>
 # Loop 1: one CycloneDX JSON SBOM per module (every package-lock.json, plus a root pom.xml),
-# stripped of names/links, committed to the store under an opaque app id.
+# stripped of names/links, committed to the store under the app id you choose.
 # Never installs or builds: npm reads the lockfile only, Maven runs only the CycloneDX goal.
-# Env: SBOM_APP_ID   required, opaque id (e.g. `openssl rand -hex 8`), never a customer name
+# Env: SBOM_APP_ID   required, readable app name (e.g. leave-request), never the customer's name.
+#                    One store per customer; random ids only if a store ever holds several customers' apps.
 #      SBOM_VERSION  default: git short sha of the project
 #      SBOM_PUSH=1   git push the store after committing
 set -euo pipefail
@@ -11,7 +12,7 @@ set -euo pipefail
 usage="usage: push-sbom.sh <project-dir> <store-dir>"
 proj="$(cd "${1:?$usage}" && pwd -P)"
 store="$(cd "${2:?$usage}" && pwd -P)"
-id="${SBOM_APP_ID:?set SBOM_APP_ID to an opaque id; keep the id-to-customer map outside the store}"
+id="${SBOM_APP_ID:?set SBOM_APP_ID to the app name, e.g. leave-request (never the customer name)}"
 case "$id" in *[!a-zA-Z0-9-]*|-*) echo "SBOM_APP_ID: letters, digits and dashes only" >&2; exit 2;; esac
 ver="${SBOM_VERSION:-$(git -C "$proj" rev-parse --short HEAD 2>/dev/null || echo unknown)}"
 here="$(cd "$(dirname "$0")" && pwd)"

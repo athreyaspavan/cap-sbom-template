@@ -6,9 +6,9 @@ Three small bash scripts, a private git repo as the store, no server.
 
 | Script | Loop | What it does |
 |---|---|---|
-| `scripts/push-sbom.sh` | 1, every release | One CycloneDX JSON SBOM per module (each `package-lock.json`, plus a root `pom.xml`), stripped, committed under an opaque app id |
-| `scripts/who-has.sh` | on demand | `who-has.sh @cap-js/db-service 2.10.1` → every app/module containing it, `[dev]` marks build-time-only |
-| `scripts/scan-store.sh` | 2, daily | osv-scanner over the whole store, prints only findings that are new since yesterday |
+| `scripts/push-sbom.sh` | 1, every release | One CycloneDX JSON SBOM per module (each `package-lock.json`, plus a root `pom.xml`), stripped, committed under the app name you choose |
+| `scripts/who-has.sh` | on demand | `who-has.sh @cap-js/db-service 2.10.1` → a table: app, module, package, version, scope (`runtime` or `dev (not deployed)`) |
+| `scripts/scan-store.sh` | 2, daily | osv-scanner over the whole store, prints only findings that are new since yesterday, as a table with scope (`runtime` / `dev (not deployed)`) |
 
 ## Quick start (local)
 
@@ -16,12 +16,12 @@ Needs `bash`, `jq`, `git`, Node.js (`npx`), and for Java projects Maven + a JDK.
 
 ```bash
 mkdir -p ~/sbom-store/sboms && git -C ~/sbom-store init -q
-SBOM_APP_ID=$(openssl rand -hex 8) scripts/push-sbom.sh path/to/your-cap-app ~/sbom-store/sboms
+SBOM_APP_ID=leave-request scripts/push-sbom.sh path/to/your-cap-app ~/sbom-store/sboms
 SBOM_STORE=~/sbom-store/sboms scripts/who-has.sh @sap/cds
 scripts/scan-store.sh ~/sbom-store/sboms ~/sbom-store/.scan/findings.tsv
 ```
 
-Write down which id belongs to which app **somewhere other than the store** (see Security).
+`SBOM_APP_ID` is the app's name as your team knows it, **never the customer's name** (see Security).
 
 ## Store layout and history
 
@@ -49,7 +49,7 @@ No ready-made CI files: the scripts are tested locally, not yet in a real pipeli
 **Loop 1, in each app's pipeline, after the build:**
 
 ```bash
-SBOM_APP_ID=<opaque-id> SBOM_PUSH=1 ci/sbom/push-sbom.sh . path/to/sbom-store/sboms
+SBOM_APP_ID=<app-name> SBOM_PUSH=1 ci/sbom/push-sbom.sh . path/to/sbom-store/sboms
 ```
 
 - Copy `push-sbom.sh` and `strip.jq` into the app repo (e.g. `ci/sbom/`), review them, commit them. Don't download them at build time: that would be a supply chain hole of its own.
@@ -70,14 +70,15 @@ scripts/scan-store.sh sboms .scan/findings.tsv
 
 A list of every package in every app tells an attacker exactly what to aim at. Scan results are worse: a ranked target list.
 
+- **One store per customer.** The customer owns the code, so the SBOMs about it belong in the customer's own private repo. Building your own SaaS or multitenant CAP app? One store for your product: the SBOM is per build, not per tenant.
 - **Private repo**, read access for the security team, write only via CI deploy keys.
-- **Opaque ids** (`SBOM_APP_ID`), the id → customer/subaccount map lives elsewhere with tighter access.
+- **App names, never customer names** (`SBOM_APP_ID`). Readable names are fine inside the customer's store, as long as an outsider couldn't link them to the customer. If a store ever has to hold several customers' apps, or gets shared with outsiders, switch to random ids (`openssl rand -hex 4`) and keep the id → app list somewhere tighter.
 - **`strip.jq`** removes repo URLs, private registry URLs, author names/emails, descriptions and the app's own name before anything is stored. Package names and versions stay — that's the point. Your own Maven modules keep their `groupId`.
-- **The stored copy is a search index, not a deliverable.** Stripping removes authors and suppliers, which the CISA 2026 minimum elements expect. When a customer, auditor or CRA request needs an SBOM, give them the unstripped one from that build (CI artifact), not the store copy.
+- **The stored copy is a search index, not a deliverable.** Stripping removes authors and suppliers, which the CISA 2026 minimum elements expect. `push-sbom.sh` does not keep the unstripped SBOM. When a customer, auditor or CRA request needs one, generate it in that build with the same tool and keep it as a CI artifact, e.g. `npx @cyclonedx/cyclonedx-npm@6.0.1 --package-lock-only --output-file bom.json` (Maven: `target/bom.json` from the CycloneDX plugin is already unstripped).
 - **Protect `main` in the store, no force-push.** Every change is a commit, so an SBOM edited to hide a bad package shows up in `git log`. Blocking history rewrites keeps it that way.
 - **Offline scanning by default**: `scan-store.sh` downloads the OSV databases and never sends your package list. `OSV_ONLINE=1` sends every name + version to the OSV API — only for public code.
 - **Alerts say "N new findings, check the run"**, never CVE details in Slack/Teams/email.
-- GitHub deploy keys can't be limited to one folder. If customers must not be able to see each other, use one store repo per customer.
+- GitHub deploy keys can't be limited to one folder: any app's pipeline can write to every app's folder in that store. Another reason for one store per customer.
 
 ## How this fits with what SAP offers
 
@@ -106,7 +107,7 @@ Turn AVR on as well: it's free, it scans what is actually running, and it caught
 Kept out on purpose so the template stays small:
 
 - **Signing**, for SBOMs you hand to customers or auditors (they can't see your git history). Use `cosign` with a key that does not live in the same CI that builds. Keyless signing writes your repo name to Sigstore's public log.
-- **A real SBOM platform** instead of git + a daily scan: [OWASP Dependency-Track](https://dependencytrack.org/) watches continuously and alerts on new advisories; [ndaal SBOM Auditor](https://gitlab.com/ndaal_open_source) adds EPSS + CISA KEV prioritisation. Both ingest the same CycloneDX files.
+- **A real SBOM platform** instead of git + a daily scan: [OWASP Dependency-Track](https://dependencytrack.org/) watches continuously and alerts on new advisories; [ndaal SBOM Auditor](https://gitlab.com/vPierre/ndaal_public_sbom_auditor) adds EPSS + CISA KEV prioritisation. Both ingest the same CycloneDX files.
 
 ## Tests
 
