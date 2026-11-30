@@ -1,0 +1,16 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "metadata": {
+    "tools": { "components": [ { "type": "library", "group": "org.cyclonedx", "name": "cyclonedx-maven-plugin", "version": "2.9.1" } ] },
+    "component": { "type": "application", "bom-ref": "pkg:maven/com.acme/invoice@1.0.0?type=pom", "group": "com.acme", "name": "invoice", "version": "1.0.0",
+      "purl": "pkg:maven/com.acme/invoice@1.0.0?type=pom" }
+  },
+  "components": [
+    { "type": "library", "bom-ref": "pkg:maven/com.sap.cds/cds-services-api@5.2.0?type=jar", "group": "com.sap.cds", "name": "cds-services-api", "version": "5.2.0",
+      "scope": "required", "purl": "pkg:maven/com.sap.cds/cds-services-api@5.2.0?type=jar" }
+  ],
+  "dependencies": [
+    { "ref": "pkg:maven/com.acme/invoice@1.0.0?type=pom", "dependsOn": [ "pkg:maven/com.sap.cds/cds-services-api@5.2.0?type=jar" ] }
+  ]
+}

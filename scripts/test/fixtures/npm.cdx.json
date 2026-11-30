@@ -1,0 +1,24 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "metadata": {
+    "tools": { "components": [ { "type": "application", "group": "@cyclonedx", "name": "cyclonedx-npm", "version": "6.0.1" } ] },
+    "component": { "type": "application", "bom-ref": "acme-secret-app@1.0.0", "group": "@acme", "name": "acme-secret-app", "version": "1.0.0",
+      "description": "Invoice app for ACME Corp",
+      "purl": "pkg:npm/%40acme/acme-secret-app@1.0.0?vcs_url=git%2Bhttps%3A%2F%2Fgit.acme.example%2Finvoice.git",
+      "externalReferences": [ { "type": "vcs", "url": "https://git.acme.example/invoice.git" } ] }
+  },
+  "components": [
+    { "type": "library", "bom-ref": "cds@10.2.2", "group": "@sap", "name": "cds", "version": "10.2.2", "author": "Dev Person <dev@acme.example>",
+      "purl": "pkg:npm/%40sap/cds@10.2.2?repository_url=https%3A%2F%2Fnpm.acme.example&foo=bar",
+      "externalReferences": [ { "type": "distribution", "url": "https://npm.acme.example/@sap/cds/-/cds-10.2.2.tgz" } ] },
+    { "type": "library", "bom-ref": "cds-dk@10.2.0", "group": "@sap", "name": "cds-dk", "version": "10.2.0",
+      "properties": [ { "name": "cdx:npm:package:development", "value": "true" } ] },
+    { "type": "library", "bom-ref": "express@4.21.2", "name": "express", "version": "4.21.2",
+      "components": [ { "type": "library", "bom-ref": "db-service@2.10.1", "group": "@cap-js", "name": "db-service", "version": "2.10.1" } ] }
+  ],
+  "dependencies": [
+    { "ref": "acme-secret-app@1.0.0", "dependsOn": [ "cds@10.2.2", "express@4.21.2" ] },
+    { "ref": "express@4.21.2", "dependsOn": [ "db-service@2.10.1" ] }
+  ]
+}
