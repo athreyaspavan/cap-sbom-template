@@ -1,0 +1,86 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025,2026 ndaal Gesellschaft für Sicherheit in der Informationstechnik mbH & Co KG, Cologne
+# SPDX-FileCopyrightText: Author: Pierre Gronau <Pierre.Gronau@ndaal.eu>
+# .shellcheckrc — ndaal linting configuration
+
+# Treat everything at least as warnings, and security‑critical issues as errors.
+severity=warning
+
+# Enable all checks, then selectively disable only noisy non‑security ones if needed.
+enable=all
+
+# Always assume modern Bash; override per‑file with: # shellcheck shell=bash
+shell=bash
+
+# Prefer double quoting even when ShellCheck thinks it is safe (SC2248).
+# This nudges you toward always writing "${var}" instead of $var.
+enable=SC2248
+
+# Warn on unquoted variables (word splitting, globbing).
+enable=SC2086
+
+# Warn on unquoted variables in tests and conditionals.
+enable=SC2078
+enable=SC2154
+enable=SC2155
+
+# Refuse unsafe rm patterns: ensure use of "${var:?}" and no accidental "/".
+enable=SC2115
+enable=SC2116
+
+# Strengthen parameter expansion and brace usage.
+# These help push you toward idiomatic ${var...} forms instead of external tools.
+enable=SC2295   # Prefer parameter expansion for dirname/basename where possible.
+enable=SC2296   # Prefer parameter expansion instead of sed/expr for simple substitutions.
+
+# Forbid legacy or unsafe constructs that often correlate with sloppy quoting.
+enable=SC2034   # Unused variables (helps keep code clean and reviewable).
+enable=SC2164   # `cd` without checking exit status.
+enable=SC3045   # Use safer mktemp patterns.
+enable=SC2028   # Backslash in echo (prefer printf).
+
+# Force POSIX‑safe test style and robust conditionals.
+enable=SC2039   # Non‑POSIX features (you can disable for pure Bash-only projects).
+enable=SC2268   # Using test with single `[` when `[[` is safer in bash.
+
+# Enforce robust shebangs and shell declaration.
+enable=SC2148   # Script without shebang.
+enable=SC2096   # Shebang without `exec`.
+
+# Security‑related rules (injection, untrusted input, etc.).
+enable=SC2046   # Quote command substitutions.
+enable=SC2016   # Variables in single quotes (often a bug in e.g. eval).
+enable=SC2044   # For loops over find output.
+enable=SC2162   # read without -r.
+enable=SC2181   # Check `$?` properly (use `if cmd; then` instead).
+enable=SC2015   # Confusing `cmd && cmd || cmd` flow.
+
+# ---------------------------------------------------------------------------
+# Project-wide optional-check disables — these fire pervasively on the
+# canonical ndaal Bash boilerplate (skills/bash/SKILL.md) and are
+# false-positives for our style, not bugs.  shellcheck 0.11.0 made the
+# first two stricter and newly surfaces the trap-handler pair; with
+# `enable=all` / `shellcheck -o all` they would otherwise produce ~1200
+# findings across ~150 scripts that no inline rationale could justify.
+# ---------------------------------------------------------------------------
+# SC2310 — "function invoked in a !/||/if condition so set -e is disabled."
+#          The ndaal helpers (check_command, log_*, validate_*) and the
+#          `main "$@" || rc=$?` exit-propagation idiom are DESIGNED to be
+#          queried in conditionals; the rc is read immediately and the
+#          ndaal_on_error ERR trap still fires on uncaught failures.
+disable=SC2310
+# SC2312 — "invoke this command separately to avoid masking its return."
+#          `$(uname -s)` / `$(date …)` / `$(dirname …)` inside printf log
+#          lines and SCRIPT_PATH capture are advisory; an empty placeholder
+#          is the correct degraded output, not a fatal condition.
+disable=SC2312
+# SC2317 — "command appears unreachable."  The ndaal trap handlers
+#          (ndaal_cleanup / ndaal_on_error / print_script_info) run via
+#          `trap`, which shellcheck's reachability analysis cannot see.
+disable=SC2317
+# SC2329 — "function is never invoked (directly)."  Same trap handlers —
+#          invoked by `trap … EXIT/ERR/…`, not by a direct call.
+disable=SC2329
+
+# Default color output for interactive use (optional).
+color=auto

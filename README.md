@@ -12,7 +12,7 @@ Three small bash scripts, a private git repo as the store, no server.
 
 ## Quick start (local)
 
-Needs `bash`, `jq`, `git`, Node.js (`npx`), and for Java projects Maven + a JDK. Nothing gets installed into your project: npm reads the lockfile only (`--package-lock-only`, install scripts off), Maven runs only the CycloneDX goal (no compile, no tests, no code generation).
+Needs `bash` 4.4 or newer (macOS ships 3.2: run `brew install bash` first), `jq`, `git`, Node.js (`npx`), and for Java projects Maven + a JDK. Nothing gets installed into your project: npm reads the lockfile only (`--package-lock-only`, install scripts off), Maven runs only the CycloneDX goal (no compile, no tests, no code generation).
 
 ```bash
 mkdir -p ~/sbom-store/sboms && git -C ~/sbom-store init -q

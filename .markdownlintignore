@@ -1,0 +1,61 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025,2026 ndaal Gesellschaft für Sicherheit in der Informationstechnik mbH & Co KG, Cologne
+# SPDX-FileCopyrightText: Author: Pierre Gronau <Pierre.Gronau@ndaal.eu>
+# .markdownlintignore — ndaal linting configuration
+# Files and directories excluded from Markdown linting
+
+# Version control
+.git/
+
+# Virtual environments
+venv/
+.venv/
+
+# Dependencies
+node_modules/
+
+# Build artifacts
+build/
+dist/
+_build/
+target/
+
+# Ansible
+collections/
+roles/*/molecule/
+tools/ansible/role/*/molecule/
+tools/ansible/roles/*/molecule/
+
+# Claude Code
+.claude/
+
+# Generated files
+Vulnerability_Disclosure_Policy.md
+CODE_OF_CONDUCT.md
+CODE_OF_CONDUCT_DE.md
+SECURITY.md
+
+# Scorecard directory
+"documentation/scorecard/"
+scorecard.md
+
+# Skills for AI
+skills
+
+# Documentation markdown directory
+"documentation/markdown/"
+
+# Documentation yaml directory
+"documentation/yaml/"
+
+# Documentation json directory
+"documentation/json/"
+
+# Documentation toml directory
+"documentation/toml/"
+
+# Documentation secrets directory
+"documentation/secrets/"
+
+# Documentation security directory
+"documentation/security/"

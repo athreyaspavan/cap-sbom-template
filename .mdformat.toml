@@ -1,0 +1,53 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025,2026 ndaal Gesellschaft für Sicherheit in der Informationstechnik mbH & Co KG, Cologne
+# SPDX-FileCopyrightText: Author: Pierre Gronau <Pierre.Gronau@ndaal.eu>
+# .mdformat.toml — ndaal mdformat configuration
+
+wrap = 80
+# Ordered lists render as 1/2/3, NOT all-1.  This MUST agree with
+# .markdownlint.yaml's `ol-prefix: style: ordered` (MD029): with
+# `number = false` mdformat rewrites every marker to `1.`, which MD029 then
+# rejects with "Expected: 2; Actual: 1" — so `mdformat` and `markdownlint`
+# could never both pass on the same ordered list.  rumdl's MD029
+# `one_or_ordered` accepts either form and stays compatible.
+number = true
+end_of_line = "lf"
+validate = true
+
+# Exclusions matching .markdownlintignore
+exclude = [
+    # Version control
+    ".git/",
+
+    # Virtual environments
+    "venv/",
+    ".venv/",
+
+    # Dependencies
+    "node_modules/",
+
+    # Build artifacts
+    "build/",
+    "dist/",
+    "_build/",
+    "target/",
+
+    # Ansible
+    "collections/",
+    "roles/*/molecule/",
+    "tools/ansible/role/*/molecule/",
+    "tools/ansible/roles/*/molecule/",
+
+    # Claude Code
+    ".claude/",
+
+    # Generated files
+    "Vulnerability_Disclosure_Policy.md",
+    "CODE_OF_CONDUCT.md",
+    "CODE_OF_CONDUCT_DE.md",
+    "SECURITY.md",
+    "scorecard.md",
+
+    # Scorecard directory
+    "documentation/scorecard/",
+]

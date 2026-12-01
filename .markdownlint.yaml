@@ -1,0 +1,319 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025,2026 ndaal Gesellschaft für Sicherheit in der Informationstechnik mbH & Co KG, Cologne
+# SPDX-FileCopyrightText: Author: Pierre Gronau <Pierre.Gronau@ndaal.eu>
+# Markdown linting configuration / Configuration for Confluence compatible Markdown
+# Compatible with markdownlint-cli and markdownlint-cli2
+# Reference: https://github.com/DavidAnson/markdownlint/blob/main/doc/Rules.md
+# Confluence-Priorität: Deaktiviere problematische Regeln für besseren Paste/Import
+# Confluence priority: Disable rules that interfere with paste/import
+---
+# Default: all rules enabled / Standardregeln aktivieren
+default: true
+
+# MD014 - Dollar signs used before commands without showing output
+commands-show-output: false
+
+# MD022 - Headings should be surrounded by blank lines
+blanks-around-headings: true
+
+# MD023 - Headings must start at the beginning of the line
+heading-start-left: true
+
+# MD024 - Multiple headings with the same content
+no-duplicate-heading:
+  siblings_only: true
+
+# MD025 - Single title/top-level heading
+single-title: true
+
+# MD026 - Trailing punctuation in heading
+no-trailing-punctuation:
+  punctuation: .,;:!
+
+# MD027 - Multiple spaces after blockquote symbol
+no-multiple-space-blockquote: true
+
+# MD028 - Blank line inside blockquote
+no-blanks-blockquote: false
+
+# MD029 - Ordered list item prefix
+ol-prefix:
+  style: ordered
+
+# MD030 - Spaces after list markers
+list-marker-space:
+  ul_single: 1
+  ul_multi: 1
+  ol_single: 1
+  ol_multi: 1
+
+# MD031 - Fenced code blocks should be surrounded by blank lines
+blanks-around-fences: true
+
+# MD032 - Lists should be surrounded by blank lines
+blanks-around-lists: true
+
+# MD034 - Bare URLs
+no-bare-urls: true
+
+# MD035 - Horizontal rule style
+hr-style:
+  style: ---
+
+# MD036 - Emphasis used instead of a heading
+no-emphasis-as-heading: true
+
+# MD037 - Spaces inside emphasis markers
+no-space-in-emphasis: true
+
+# MD038 - Spaces inside code span elements
+no-space-in-code: true
+
+# MD001 - Heading levels should only increment by one level at a time
+heading-increment: true
+
+# MD005 - Inconsistent indentation for list items
+list-indent: true
+
+# MD007 - Unordered list indentation
+ul-indent:
+  indent: 2
+
+# MD009 - Trailing spaces
+no-trailing-spaces:
+  br_spaces: 2
+  list_item_empty_lines: false
+
+# MD010 - Hard tabs
+no-hard-tabs:
+  code_blocks: false
+  spaces_per_tab: 2
+
+# MD012 - Multiple consecutive blank lines
+no-multiple-blanks:
+  maximum: 1
+
+# ============= OVERRIDES FOR CONFLUENCE COMPATIBILITY =============
+# Line length STRICT 80 chars / Zeilenlänge STRENG 80 Zeichen
+# MD013 - Line length
+MD013:
+  line_length: 80
+  code_blocks: false
+  tables: false
+  headings: true
+  strict: false
+
+# Allow flexible list handling (Confluence paste tolerant)
+# MD004 - Unordered list style
+# ul-style:
+#   style: dash
+
+MD004: false  # ul-style: Allow inconsistent list styles
+MD007: false  # ul-indent: Ignore list indentation
+
+# Multiple blank lines OK / Mehrere Leerzeilen OK
+MD012: {code-blocks: false}
+
+# Flexible headings and lists
+MD022: false  # blanks-around-headings: Optional
+MD032: false  # blanks-around-lists: Optional
+
+# NO HTML (Confluence paste fails)
+# MD033 - Inline HTML
+# no-inline-html:
+#  allowed_elements:
+#    - br
+#    - details
+#    - summary
+#    - sub
+#    - sup
+#    - kbd
+#    - img
+#    - a
+#    - picture
+#    - source
+
+MD033: true   # STRICT - no HTML allowed
+
+# Tables disabled (Confluence paste problematic)
+MD045: false
+
+# Flexible first line (SPDX headers)
+MD041: false
+
+# ============= ndaal + TECH COMPANIES (Confluence-safe) =============
+# Heading structure (Confluence loves ATX)
+MD001:
+  heading-increment: true
+  headings: atx_closed
+
+# MD003 - Heading style
+heading-style:
+  style: atx
+
+# Clean code blocks
+MD031: true
+MD046: {style: fenced}
+MD048: {style: backtick}
+MD040: true
+
+# Clean text (80 char limit enforced)
+MD009: {br_spaces: 2, list_item_empty_lines: false}
+MD010: {code_blocks: false, spaces_per_tab: 2}
+MD026: true
+# MD036 - Emphasis used instead of a heading.
+# `punctuation` is a STRING of characters that EXEMPT a line when it ends in
+# one of them; the default is `.,;:!?。，；：！？`.  This was set to `US`, which
+# meant only lines ending in a literal U or S were exempt — so every shdoc
+# `@noargs` line ("Function has no arguments.") fired, and the rule lost its
+# actual purpose.  `true` restores the documented defaults.
+MD036: true
+MD047: true
+
+# Links strict
+MD034: true
+MD042: true
+MD052: {shortcut_syntax: false}
+
+# Proper names (alphabetisch sortiert innerhalb Kategorien)
+MD044:
+  names:
+    # DELIBERATELY NOT LISTED — these vendor/tool names are also ordinary words,
+    # and MD044 matches case-insensitively on a word boundary with no way to
+    # exclude a context.  `markdownlint --fix` therefore REWRITES correct prose
+    # silently, which is worse than the capitalisation it enforces:
+    #
+    #   Salt      "a per-user salt and Argon2id"  -> "Salt"   (crypto -> SaltStack)
+    #   Intel     "the threat intel feed"          -> "Intel"
+    #   Meta      "set a meta tag"                 -> "Meta";  es/it "meta" = goal
+    #   Dell      it "dell'applicazione"           -> "Dell'applicazione"
+    #   Chef      fr "le chef de projet"           -> "Chef"
+    #   Apple / Fedora / Helm / Molecule / Puppet  -> the common noun
+    #   CIS        "the cis isomer", "cis colleagues"   -> "CIS"
+    #   Docker     "add the user to the docker group"   -> "Docker" (the group IS lowercase)
+    #   Kubernetes "the kubernetes.io/arch node label"  -> "Kubernetes.io/arch" — breaks it
+    #   Podman     "podman run ..." the binary name     -> "Podman"
+    #
+    # The Dell case was not hypothetical: it corrupted an Italian accessibility
+    # statement in the nvulnlookup repo on the first --fix run.  Salt is the most
+    # dangerous for a security repository, because it silently edits security
+    # instructions.
+    #
+    # SaltStack, Red Hat and the other unambiguous spellings remain enforced, so
+    # the real product names are still covered.  Do not re-add the ten above
+    # without a way to scope the match.
+    # Tech Giants / Technologie-Giganten (A-Z)
+    - Amazon
+    - Broadcom
+    - Cisco
+    - Facebook
+    - Google
+    - HashiCorp
+    - Hewlett Packard
+    - HP
+    - IBM
+    - Microsoft
+    - NVIDIA
+    - Oracle
+    - VMware
+
+    # Formats & Documentation (A-Z)
+    - Markdown
+    - reStructuredText
+    - Representational State Transfer
+    - HATEOAS
+    - Hypermedia as the Engine of Application State
+
+    # Automation & Deployment (A-Z)
+    - Ansible
+    - ArgoCD
+    - Jenkins
+    - Pulumi
+    - SaltStack
+    - Tanzu
+    - Terraform
+
+    # Container/Cloud (A-Z)
+    - OpenShift
+
+    # Linux Distros (A-Z)
+    - AlmaLinux
+    - Amazon Linux
+    - CentOS
+    - Debian
+    - Oracle Linux
+    - RHEL
+    - Red Hat
+    - Rocky Linux
+    - SUSE
+    - Ubuntu
+
+    # Security Standards & Organizations (A-Z)
+    - AppArmor
+    - BSI               # ✅ Bundesamt für Sicherheit in der Informationstechnik
+    - DISA              # ✅ Defense Information Systems Agency
+    - DISA STIG         # ✅ Security Technical Implementation Guide
+    - NIST
+    - SELinux
+    - STIG
+
+    # ndaal + Custom (A-Z)
+    - Active Directory
+    - ndaal
+    - OpenBao
+    - WinRM
+    - Falco
+  code_blocks: false
+
+# Headings clean
+MD023: true
+MD025: true
+MD024: {siblings_only: true}
+
+# MD039 - Spaces inside link text
+no-space-in-links: true
+
+# MD040 - Fenced code blocks should have a language specified
+fenced-code-language: true
+
+# MD041 - First line should be a top-level heading
+# Disabled — SPDX headers come before the heading
+first-line-heading: false
+
+# MD042 - No empty links
+no-empty-links: true
+
+# MD045 - Images should have alternate text
+no-alt-text: true
+
+# MD046 - Code block style — enforce fenced not indented
+code-block-style:
+  style: fenced
+
+# MD047 - Files should end with a single newline
+single-trailing-newline: true
+
+# MD048 - Code fence style — enforce backticks not tildes
+code-fence-style:
+  style: backtick
+
+# Emphasis consistent
+# MD049 - Emphasis style
+emphasis-style:
+  style: asterisk
+
+# MD050 - Strong style
+strong-style:
+  style: asterisk
+
+# MD051 - Link fragments should be valid
+link-fragments: true
+
+# MD052 - Reference links and images should use a defined label
+reference-links-images:
+  shortcut_syntax: false
+
+# MD053 - Link and image reference definitions should be needed
+link-image-reference-definitions:
+  ignored_definitions:
+    - //

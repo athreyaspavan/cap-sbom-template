@@ -474,4 +474,3 @@ _ndaal_scratch_count() {
 	run env FAKE_IDS=GHSA-9 "${BASH_BIN}" "${SCRIPT}" -L a.json
 	[ "$(printf '%s' "${output}" | jq -r '.results[0].packages[0].package.name')" = 'lodash' ]
 }
-
