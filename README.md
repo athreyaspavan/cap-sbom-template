@@ -121,8 +121,11 @@ Kept out on purpose so the template stays small:
 scripts/test/run-tests.sh
 ```
 
-Offline, no installs: `who-has.sh`, `strip.jq` and `scan-store.sh` (against a fake scanner). `push-sbom.sh` needs npm/Maven and the network, so check it end to end against one of your apps.
+Needs [bats](https://github.com/bats-core/bats-core). Offline, no installs: every script has a sibling `*.bats`; `who-has.sh`, `strip.jq`, `scan-store.sh` (against a fake scanner) and `push-sbom.sh` (against a stub `npx`) are also tested functionally. `push-sbom.sh` still needs npm/Maven and the network for a real run, so check it end to end against one of your apps.
+
+The scripts follow the ndaal bash rules: `bash -n`, `shfmt -d -i 0 -bn -ci -sr` and `shellcheck -o all` (config in `.shellcheckrc`) are clean. Each script has a generated `<script>.README.md` (shdoc); never edit it by hand. All scripts accept `-h`, `-V`, `-v`, `-q`, `-l FILE` and `--no-emoji`; a usage error exits 64.
 
 ## License
 
 Apache-2.0, see [LICENSE](LICENSE).
+
