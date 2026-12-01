@@ -1,0 +1,321 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2025,2026 ndaal Gesellschaft für Sicherheit in der Informationstechnik mbH & Co KG, Cologne
+# SPDX-FileCopyrightText: Author: Pierre Gronau <Pierre.Gronau@ndaal.eu>
+# .rumdl.toml — rumdl (Rust Markdown Linter) best-practice configuration
+# Docs: https://github.com/rvben/rumdl
+# Schema: https://raw.githubusercontent.com/rvben/rumdl/main/rumdl.schema.json
+
+# ---------------------------------------------------------------------------
+# Global settings
+# ---------------------------------------------------------------------------
+[global]
+# Markdown flavor: standard (default), mkdocs, mdx, quarto, obsidian, kramdown
+flavor = "standard"
+
+# Disabled rules (matches .markdownlint.yaml for Confluence compatibility)
+# MD041: Many files use YAML frontmatter or SPDX headers before the heading
+disable = ["MD041"]
+
+# Output format: text (default), full, concise, grouped, json, json-lines,
+#   github, gitlab, pylint, azure, sarif, junit
+output_format = "text"
+
+# Enable caching for faster repeated runs (verify support for your rumdl version)
+cache = true
+
+# Respect .gitignore when scanning directories
+respect_gitignore = true
+
+# Files and directories to exclude from linting
+exclude = [
+    "node_modules",
+    ".git",
+    ".claude",
+    ".venv",
+    "venv",
+    "collections",
+    "documentation/scorecard",
+    "documentation/markdown",
+    "documentation/yaml",
+    "documentation/toml",
+    "documentation/json",
+    "documentation/security",
+    "documentation/secrets",
+    "documentation/sql",
+    "documentation/python",
+    "documentation/rust",
+    "documentation/sbom",
+    "virus_total_tool",
+    "vt_check",
+    "roles/*/molecule/**",
+    "tools/ansible/roles/*/molecule/**",
+    "tools/ansible/role/*/molecule/**",
+    "*.tmp.md",
+    "CODE_OF_CONDUCT.md",
+    "CODE_OF_CONDUCT_DE.md",
+    "SECURITY.md",
+    "scorecard.md",
+    "**/target/**",
+    "skills",
+]
+
+# Files and directories to include (empty = all .md files)
+include = []
+
+# ---------------------------------------------------------------------------
+# Rules — Headings
+# ---------------------------------------------------------------------------
+[MD001]
+# Heading levels should only increment by one level at a time
+
+[MD003]
+# Heading style: consistent, atx, atx_closed, setext, setext_with_atx
+style = "atx"
+
+[MD018]
+# No space after hash on atx style heading
+
+[MD019]
+# Multiple spaces after hash on atx style heading
+
+[MD022]
+# Headings should be surrounded by blank lines
+lines_above = 1
+lines_below = 1
+
+[MD023]
+# Headings must start at the beginning of the line
+
+[MD024]
+# No duplicate heading content (siblings_only = true enforces globally)
+siblings_only = true
+
+[MD025]
+# Single-title / single h1
+
+# MD041 — disabled globally via [global].disable
+# (Confluence import: SPDX headers / frontmatter
+# come before the heading)
+
+# ---------------------------------------------------------------------------
+# Rules — Lists
+# ---------------------------------------------------------------------------
+[MD004]
+# Unordered list style: consistent, asterisk, plus, dash
+style = "dash"
+
+[MD005]
+# Inconsistent indentation for list items at the same level
+
+[MD007]
+# Unordered list indentation
+indent = 2
+
+[MD029]
+# Ordered list item prefix: ordered, one, one_or_ordered
+style = "one_or_ordered"
+
+[MD030]
+# Spaces after list markers
+ul_single = 1
+ol_single = 1
+ul_multi = 1
+ol_multi = 1
+
+[MD032]
+# Lists should be surrounded by blank lines
+
+# ---------------------------------------------------------------------------
+# Rules — Whitespace & Line Length
+# ---------------------------------------------------------------------------
+[MD009]
+# Trailing spaces — only allow 2 for intentional <br> line breaks
+br_spaces = 2
+
+[MD010]
+# Hard tabs
+
+[MD012]
+# Multiple consecutive blank lines
+maximum = 1
+
+[MD013]
+# Line length
+line_length = 80
+# tables = false: do not enforce line length inside table cells
+tables = false
+# code_blocks = false: do not enforce line length inside code blocks
+code_blocks = false
+# strict = false: allow exemptions for tables, code blocks, and URLs
+strict = false
+
+[MD047]
+# Files should end with a single newline character
+
+# ---------------------------------------------------------------------------
+# Rules — Code
+# ---------------------------------------------------------------------------
+[MD014]
+# Dollar signs used before commands without showing output
+
+[MD031]
+# Fenced code blocks should be surrounded by blank lines
+
+[MD040]
+# Fenced code blocks should have a language specified
+
+[MD046]
+# Code block style: consistent, fenced, indented
+style = "fenced"
+
+[MD048]
+# Code fence style: consistent, backtick, tilde
+style = "backtick"
+
+# ---------------------------------------------------------------------------
+# Rules — Links & Images
+# ---------------------------------------------------------------------------
+[MD011]
+# Reversed link syntax
+
+[MD034]
+# Bare URL used (should be wrapped in angle brackets or Markdown link)
+
+[MD039]
+# Spaces inside link text: [ text ](url) → [text](url)
+
+[MD042]
+# No empty links
+
+[MD045]
+# Images should have alternate text (alt text)
+
+[MD051]
+# Broken anchor fragments in links
+
+[MD053]
+# Unused link/image reference definitions
+
+# ---------------------------------------------------------------------------
+# Rules — Emphasis & Inline
+# ---------------------------------------------------------------------------
+[MD036]
+# Emphasis used instead of a heading
+
+[MD037]
+# Spaces inside emphasis markers
+
+[MD038]
+# Spaces inside code span elements
+
+[MD049]
+# Emphasis style: consistent, asterisk, underscore
+style = "asterisk"
+
+[MD050]
+# Strong style: consistent, asterisk, underscore
+style = "asterisk"
+
+# ---------------------------------------------------------------------------
+# Rules — HTML & Structure
+# ---------------------------------------------------------------------------
+[MD033]
+# Inline HTML — allow only well-known safe semantic elements
+allowed_elements = ["br", "details", "summary", "sub", "sup", "kbd", "img"]
+
+[MD035]
+# Horizontal rule style: consistent, or specific string
+style = "---"
+
+# ---------------------------------------------------------------------------
+# Rules — Proper Names
+# ---------------------------------------------------------------------------
+[MD044]
+# Proper names should use correct capitalisation
+# code_blocks = false: do not enforce inside fenced code blocks
+code_blocks = false
+names = [
+    # DELIBERATELY NOT LISTED — these vendor/tool names are also ordinary words,
+    # and MD044 matches case-insensitively on a word boundary with no way to
+    # exclude a context.  A "rumdl check --fix" run therefore REWRITES correct prose
+    # silently, which is worse than the capitalisation it enforces:
+    #
+    #   Salt      "a per-user salt and Argon2id"  -> "Salt"   (crypto -> SaltStack)
+    #   Intel     "the threat intel feed"          -> "Intel"
+    #   Meta      "set a meta tag"                 -> "Meta";  es/it "meta" = goal
+    #   Dell      it "dell'applicazione"           -> "Dell'applicazione"
+    #   Chef      fr "le chef de projet"           -> "Chef"
+    #   RESTful   "a restful night"                -> "RESTful"
+    #   Apple / Fedora / Helm / Molecule / Puppet  -> the common noun
+    #   CIS        "the cis isomer", "cis colleagues"   -> "CIS"
+    #   Docker     "add the user to the docker group"   -> "Docker" (the group IS lowercase)
+    #   Kubernetes "the kubernetes.io/arch node label"  -> "Kubernetes.io/arch" — breaks it
+    #   Podman     "podman run ..." the binary name     -> "Podman"
+    #
+    # The Dell case was not hypothetical: it corrupted an Italian accessibility
+    # statement in the nvulnlookup repo on the first --fix run.  Salt is the most
+    # dangerous for a security repository, because it silently edits security
+    # instructions.
+    #
+    # SaltStack, Red Hat and the other unambiguous spellings remain enforced, so
+    # the real product names are still covered.  Do not re-add the names above
+    # without a way to scope the match.
+    # Tech Giants / Technologie-Giganten (A–Z)
+    "Amazon",
+    "Broadcom",
+    "Cisco",
+    "Facebook",
+    "Google",
+    "HashiCorp",
+    "Hewlett Packard",
+    "HP",
+    "IBM",
+    "Microsoft",
+    "NVIDIA",
+    "Oracle",
+    "VMware",
+    # Formats & Documentation (A–Z)
+    "Markdown",
+    "reStructuredText",
+    "Representational State Transfer",
+    "HATEOAS",
+    "Hypermedia as the Engine of Application State",
+    # Automation & Deployment (A–Z)
+    "Ansible",
+    "ArgoCD",
+    "Jenkins",
+    "Pulumi",
+    "SaltStack",
+    "Tanzu",
+    "Terraform",
+    # Container / Cloud (A–Z)
+    "OpenShift",
+    # Linux Distros (A–Z)
+    "AlmaLinux",
+    "Amazon Linux",
+    "CentOS",
+    "Debian",
+    "Oracle Linux",
+    "Red Hat",
+    "RHEL",
+    "Rocky Linux",
+    "SUSE",
+    "Ubuntu",
+    # Security Standards & Organizations (A–Z)
+    "AppArmor",
+    "BSI",
+    "DISA",
+    "DISA STIG",
+    "NIST",
+    "SELinux",
+    "STIG",
+    # ndaal + Custom (A–Z)
+    "Active Directory",
+    "Falco",
+    "ndaal",
+    "OpenBao",
+    "WinRM",
+]
+
+# MD002 — deprecated (superseded by MD041)
+# MD006 — deprecated (superseded by MD007)
